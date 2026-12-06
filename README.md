@@ -36,6 +36,8 @@ dart compile exe bin/chilleast.dart -o build/chilleast
 
 # 快速上手
 
+> **给 Agent 用？** 把 [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) 复制（或发链接）给你的 AI Agent（如 Claude Code、Antigravity、Codex、WorkBuddy 等），让它自己完成下载、安装、配置与调用。
+
 ### 1. 配好学号密码
 
 ```bash

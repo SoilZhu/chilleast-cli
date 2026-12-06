@@ -1,0 +1,3 @@
+dependency_overrides:
+  chilleast_core:
+    path: ../chilleast_core

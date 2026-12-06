@@ -2,3 +2,5 @@
 build/
 pubspec.lock
 .packages
+pubspec_overrides.yaml
+chilleast_core

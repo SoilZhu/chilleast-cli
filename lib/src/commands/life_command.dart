@@ -1,5 +1,4 @@
 import 'package:args/command_runner.dart';
-import 'package:chilleast_core/chilleast_core.dart';
 
 import '../context/cli_context.dart';
 import 'base_command.dart';

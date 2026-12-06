@@ -76,10 +76,10 @@ class _LibraryRoomsCommand extends ChilleastCommand {
           .map(
             (r) => <String, dynamic>{
               'id': r.id,
-              'name': r.name,
-              'floor': r.floor,
-              'totalSeats': r.seatCount,
-              'availableSeats': r.usableCount,
+              'name': r.displayName,
+              'building': r.firstLevelName,
+              'floor': r.floorName,
+              'capacity': r.capacity,
             },
           )
           .toList(),
@@ -122,7 +122,7 @@ class _LibrarySeatsCommand extends ChilleastCommand {
       'usedSeats': used.toList()..sort(),
       'availableSeats': grid.seats
           .map((s) => s.seatNum)
-          .where((num) => !used.contains(num))
+          .where((seatNum) => !used.contains(seatNum))
           .toList(),
     });
   }
@@ -342,7 +342,7 @@ class _LibrarySignBackCommand extends ChilleastCommand {
       preview: <String, dynamic>{
         'reserveId': target.id,
         'seatNum': target.seatNum,
-        'roomName': target.roomName,
+        'roomName': target.thirdLevelName,
       },
     )) {
       return 0;
@@ -454,18 +454,19 @@ class _BooksDetailCommand extends ChilleastCommand {
       ),
     );
     return ok(ctx, <String, dynamic>{
-      'title': detail.book.title,
-      'author': detail.book.author,
-      'isbn': detail.book.isbn,
+      'title': detail.title,
+      'author': detail.author,
+      'isbn': detail.isbn,
+      'callNumber': detail.callNumber,
       'totalCount': detail.totalCount,
       'holdings': detail.holdings
           .map(
             (h) => <String, dynamic>{
               'barcode': h.barcode,
-              'callNumber': h.callNumber,
               'location': h.location,
               'status': h.status,
               'volume': h.volume,
+              'isAvailable': h.isAvailable,
             },
           )
           .toList(),

@@ -131,10 +131,11 @@ class CliOutput {
       final start = (offset ?? 0).clamp(0, total);
       final end =
           limit != null ? (start + limit!).clamp(start, total) : total;
-      data = data.sublist(start, end);
+      final sliced = data.sublist(start, end);
+      data = sliced;
       sliceMeta = <String, dynamic>{
         'total': total,
-        'count': (data as List).length,
+        'count': sliced.length,
         if (offset != null) 'offset': start,
         if (limit != null) 'limit': limit,
       };

@@ -1,5 +1,4 @@
 import 'package:args/command_runner.dart';
-import 'package:chilleast_core/chilleast_core.dart';
 
 import '../context/cli_context.dart';
 import 'base_command.dart';
@@ -190,12 +189,22 @@ class _ClassroomsOptionsCommand extends ChilleastCommand {
     final campusId = argResults?.option('campus') ?? '';
     final options = await ctx.api.classrooms.fetchOptions(campusId: campusId);
     return ok(ctx, <String, dynamic>{
-      'campuses': options.campuses.map((e) => {'id': e.id, 'name': e.name}).toList(),
-      'buildings': options.buildings.map((e) => {'id': e.id, 'name': e.name}).toList(),
-      'nodes': options.nodes.map((e) => {'id': e.id, 'name': e.name}).toList(),
-      'roomTypes': options.roomTypes.map((e) => {'code': e.code, 'name': e.name}).toList(),
-      'minDate': options.minDate,
-      'maxDate': options.maxDate,
+      'campuses': options.campuses
+          .map((e) => {'id': e.campusId, 'name': e.campusName})
+          .toList(),
+      'buildings': options.buildings
+          .map((e) => {'id': e.buildingId, 'name': e.buildingName})
+          .toList(),
+      'nodes': options.nodes
+          .map((e) => {'id': e.nodeId, 'name': e.nodeName})
+          .toList(),
+      'roomTypes':
+          options.roomTypes.map((e) => {'code': e.code, 'name': e.name}).toList(),
+      if (options.dateRange != null)
+        'dateRange': <String, dynamic>{
+          'startDate': options.dateRange!.startDate,
+          'endDate': options.dateRange!.endDate,
+        },
     });
   }
 }
@@ -221,7 +230,9 @@ class _ClassroomsBuildingsCommand extends ChilleastCommand {
     final buildings = await ctx.api.classrooms.fetchBuildings(campusId: campusId);
     return ok(
       ctx,
-      buildings.map((b) => <String, dynamic>{'id': b.id, 'name': b.name}).toList(),
+      buildings
+          .map((b) => <String, dynamic>{'id': b.buildingId, 'name': b.buildingName})
+          .toList(),
     );
   }
 }
@@ -340,7 +351,15 @@ class _ClassroomsBorrowReviewersCommand extends ChilleastCommand {
     );
     return ok(
       ctx,
-      reviewers.map((r) => <String, dynamic>{'id': r.id, 'name': r.name}).toList(),
+      reviewers
+          .map(
+            (r) => <String, dynamic>{
+              'id': r.userId,
+              'name': r.userRealName,
+              'account': r.userAccount,
+            },
+          )
+          .toList(),
     );
   }
 }
@@ -497,8 +516,8 @@ class _NoticesListCommand extends ChilleastCommand {
     );
     return ok(ctx, <String, dynamic>{
       'hasMore': res.hasMore,
-      'nextLastValue': res.lastValue,
-      'notices': res.notices.map((n) => n.toJson()).toList(),
+      'nextLastValue': res.nextLastValue,
+      'notices': res.messages.map((n) => n.toJson()).toList(),
     });
   }
 }

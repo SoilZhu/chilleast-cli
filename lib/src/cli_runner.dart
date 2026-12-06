@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:io/io.dart' show ExitCode;
 
@@ -98,7 +97,7 @@ Future<int> runCli(
     ..addCommand(DoctorCommand(getContext));
 
   try {
-    final parsedTop = _tryParseGlobalOptions(runner.argParser, args);
+    final parsedTop = _tryParseGlobalOptions(runner, args);
     if (parsedTop != null) {
       globalOptions = parsedTop;
     }
@@ -122,9 +121,12 @@ Future<int> runCli(
   }
 }
 
-CliGlobalOptions? _tryParseGlobalOptions(ArgParser parser, List<String> args) {
+CliGlobalOptions? _tryParseGlobalOptions(
+  CommandRunner<int> runner,
+  List<String> args,
+) {
   try {
-    final results = parser.parse(args);
+    final results = runner.parse(args);
     final useHuman = results.flag('human');
     final formatStr = useHuman ? 'human' : (results.option('format') ?? 'json');
     final fieldsRaw = results.option('fields');

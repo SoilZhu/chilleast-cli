@@ -232,6 +232,8 @@ void main() {
         'courseName,score',
         'scores',
         'list',
+        '--semester',
+        '2025-2026-2',
       ]);
       expect(res.exitCode, 0);
       expect(res.json['ok'], isTrue);

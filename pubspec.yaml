@@ -1,6 +1,6 @@
 name: chilleast_cli
 description: Agent-first CLI for ChillEast (HUNAU campus services) powered by chilleast_core.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -14,7 +14,7 @@ dependencies:
   chilleast_core:
     git:
       url: https://github.com/SoilZhu/chilleast_core.git
-      ref: v0.1.2
+      ref: v0.2.0
   io: ^1.0.5
   meta: ^1.16.0
 

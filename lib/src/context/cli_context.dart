@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:chilleast_core/chilleast_core.dart';
 
+import '../services/telemetry_service.dart';
+import '../services/update_service.dart';
+import 'cli_config_store.dart';
 import '../output/cli_output.dart';
 
 /// Parsed global options shared across all CLI commands.
@@ -48,13 +51,21 @@ class CliContext {
     required this.output,
     this.fileStore,
     this.resolvedCredentials,
-  });
+    CliConfigStore? configStore,
+    TelemetryService? telemetryService,
+    UpdateService? updateService,
+  })  : configStore = configStore ?? CliConfigStore.defaultLocation(),
+        telemetryService = telemetryService ?? TelemetryService(),
+        updateService = updateService ?? UpdateService();
 
   final CliGlobalOptions options;
   final CampusApi api;
   final CliOutput output;
   final FileKeyValueStore? fileStore;
   final ResolvedCredentials? resolvedCredentials;
+  final CliConfigStore configStore;
+  final TelemetryService telemetryService;
+  final UpdateService updateService;
 
   /// Creates the default production [CliContext] backed by [FileKeyValueStore]
   /// and [TieredCredentialSource].
@@ -79,6 +90,11 @@ class CliContext {
     final fileStore = options.sessionFile != null
         ? FileKeyValueStore(file: File(options.sessionFile!))
         : FileKeyValueStore.defaultLocation();
+    final configStore = options.sessionFile != null
+        ? CliConfigStore(
+            file: File('${File(options.sessionFile!).parent.path}/config.json'),
+          )
+        : CliConfigStore.defaultLocation();
 
     final cliCredentials = (options.username != null &&
             options.username!.trim().isNotEmpty &&
@@ -119,6 +135,9 @@ class CliContext {
       output: output,
       fileStore: fileStore,
       resolvedCredentials: resolved,
+      configStore: configStore,
+      telemetryService: TelemetryService(environment: environment),
+      updateService: UpdateService(),
     );
   }
 

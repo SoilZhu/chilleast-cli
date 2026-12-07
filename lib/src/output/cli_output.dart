@@ -119,6 +119,17 @@ class CliOutput {
     _err.writeln('[chilleast] $message');
   }
 
+  /// Writes a non-verbose user-facing notice strictly to stderr (suppressed by `--quiet`).
+  void writeNotice(String message) {
+    if (quiet) return;
+    _err.writeln('[chilleast] $message');
+  }
+
+  /// Writes an interactive prompt strictly to stderr without a trailing newline.
+  void writePrompt(String message) {
+    _err.write(message);
+  }
+
   ({Object? data, Map<String, dynamic>? meta}) _transformData(
     Object? raw, {
     required bool applyListSlicing,

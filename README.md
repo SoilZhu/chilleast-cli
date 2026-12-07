@@ -6,8 +6,6 @@
 
 # 下载
 
-每个版本发布时会自动构建二进制，无需安装 Dart 环境，下载解压即用：
-
 | 系统 | Release | 说明 |
 | --- | --- | --- |
 | Linux (x64) | [GitHub Release](https://github.com/SoilZhu/chilleast-cli/releases/latest) | `chilleast-linux-x64.tar.gz` |
@@ -23,7 +21,7 @@ dart compile exe bin/chilleast.dart -o build/chilleast
 
 ---
 
-### 已支持能力：
+### 已支持：
 
 - **认证与自检**：CAS / 信息门户登录、状态查看、环境自检（`doctor`）、全量命令自描述（`schema`）
 - **教务与学习**：课程表（学期全量 / 单周原始数据）、课表调课规则同步、成绩与学期查询、考试安排、空教室查询与借用、作业列表、校园通知
@@ -36,7 +34,11 @@ dart compile exe bin/chilleast.dart -o build/chilleast
 
 # 快速上手
 
-> **给 Agent 用？** 把 [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) 复制（或发链接）给你的 AI Agent（如 Claude Code、Antigravity、Codex、WorkBuddy 等），让它自己完成下载、安装、配置与调用。
+> **给 Agent 用？** 
+
+**复制给 Agent ：**
+
+> 根据 `https://github.com/SoilZhu/chilleast-cli/blob/main/docs/AGENT_GUIDE.md` 这篇文档，帮我配置好自在东湖的 CLI。
 
 ### 1. 配好学号密码
 

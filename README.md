@@ -90,3 +90,10 @@ dart test
 - 邮件反馈：soilzhu80@gmail.com
 - Telegram 上联系：@mintrainy
 - Issue 反馈
+
+---
+
+# 开源协议与商标声明
+
+- **源代码协议**：采用 [MIT License](LICENSE) 开源。
+- **商标与名称限制**：MIT 协议仅授权源代码本身，**不授予**使用 **ChillEast**、**自在东湖** 等项目名称、Logo、标识或相关域名的权利。详见 [TRADEMARK.md](TRADEMARK.md)。

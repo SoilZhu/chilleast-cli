@@ -71,6 +71,10 @@ abstract class ChilleastCommand extends Command<int> {
   /// Ensures the user has a valid session, or throws [MissingCredentialsException]
   /// if no session cookies and no credentials are available.
   Future<void> ensureAuth(CliContext ctx, {bool force = false}) async {
+    await ctx.telemetryService.ensureConsentBeforeFirstLogin(
+      ctx.configStore,
+      ctx.output,
+    );
     await ctx.api.ensureAuthenticated(force: force);
   }
 

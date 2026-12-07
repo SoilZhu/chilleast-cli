@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:chilleast_cli/chilleast_cli.dart';
 import 'package:chilleast_core/chilleast_core.dart';
@@ -164,6 +165,9 @@ Future<({int exitCode, Map<String, dynamic> json, String stderrText})>
   List<String> args, {
   AuthGateway? authGateway,
   _FakeElectricityGateway? electricity,
+  CliConfigStore? configStore,
+  TelemetryService? telemetryService,
+  UpdateService? updateService,
 }) async {
   final out = StringBuffer();
   final err = StringBuffer();
@@ -172,34 +176,55 @@ Future<({int exitCode, Map<String, dynamic> json, String stderrText})>
     fakeScores: _FakeScoreGateway(),
     fakeElectricity: electricity ?? _FakeElectricityGateway(),
   );
+  final tempDir = Directory.systemTemp.createTempSync('chilleast-cli-test-');
+  final effectiveConfigStore =
+      configStore ?? CliConfigStore(file: File('${tempDir.path}/config.json'));
 
-  final code = await runCli(
-    args,
-    out: out,
-    err: err,
-    contextFactory: (options, {out, err}) async => CliContext(
-      options: options,
-      api: api,
-      output: CliOutput(
-        format: options.format,
-        fields: options.fields,
-        limit: options.limit,
-        offset: options.offset,
-        quiet: options.quiet,
-        verbose: options.verbose,
-        out: out,
-        err: err,
+  try {
+    final code = await runCli(
+      args,
+      out: out,
+      err: err,
+      contextFactory: (options, {out, err}) async => CliContext(
+        options: options,
+        api: api,
+        output: CliOutput(
+          format: options.format,
+          fields: options.fields,
+          limit: options.limit,
+          offset: options.offset,
+          quiet: options.quiet,
+          verbose: options.verbose,
+          out: out,
+          err: err,
+        ),
+        resolvedCredentials: const ResolvedCredentials(
+          CampusCredentials(username: '20230001', password: 'secret'),
+          CredentialSource.environment,
+        ),
+        configStore: effectiveConfigStore,
+        telemetryService: telemetryService ??
+            TelemetryService(
+              pingSender: (_, __, ___) async => false,
+              isInteractive: () => false,
+            ),
+        updateService: updateService ??
+            UpdateService(
+              releaseFetcher: (_, __) async => <String, dynamic>{
+                'tag_name': 'v$cliVersion',
+              },
+            ),
       ),
-      resolvedCredentials: const ResolvedCredentials(
-        CampusCredentials(username: '20230001', password: 'secret'),
-        CredentialSource.environment,
-      ),
-    ),
-  );
+    );
 
-  final decoded =
-      jsonDecode(out.toString().trim()) as Map<String, dynamic>;
-  return (exitCode: code, json: decoded, stderrText: err.toString());
+    final decoded =
+        jsonDecode(out.toString().trim()) as Map<String, dynamic>;
+    return (exitCode: code, json: decoded, stderrText: err.toString());
+  } finally {
+    if (configStore == null) {
+      tempDir.deleteSync(recursive: true);
+    }
+  }
 }
 
 void main() {

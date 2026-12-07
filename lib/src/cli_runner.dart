@@ -10,10 +10,13 @@ import 'commands/library_command.dart';
 import 'commands/life_command.dart';
 import 'commands/meta_command.dart';
 import 'commands/services_command.dart';
+import 'commands/telemetry_command.dart';
 import 'commands/timetable_command.dart';
+import 'commands/update_command.dart';
 import 'context/cli_context.dart';
 import 'output/cli_output.dart';
 import 'output/error_mapper.dart';
+import 'version.dart';
 
 /// Builds and executes the `chilleast` CLI with full error mapping and
 /// guaranteed session store flushing.
@@ -73,7 +76,8 @@ Future<int> runCli(
       help: 'Preview writeSensitive commands without executing.',
     )
     ..addFlag('quiet', abbr: 'q', negatable: false, help: 'Suppress diagnostic logs.')
-    ..addFlag('verbose', abbr: 'v', negatable: false, help: 'Emit diagnostic logs to stderr.');
+    ..addFlag('verbose', abbr: 'v', negatable: false, help: 'Emit diagnostic logs to stderr.')
+    ..addFlag('version', negatable: false, help: 'Print CLI version and exit.');
 
   runner
     ..addCommand(AuthCommand(getContext))
@@ -94,7 +98,9 @@ Future<int> runCli(
     ..addCommand(QuestionnaireCommand(getContext))
     ..addCommand(CloudiskCommand(getContext))
     ..addCommand(SchemaCommand(getContext, () => runner))
-    ..addCommand(DoctorCommand(getContext));
+    ..addCommand(DoctorCommand(getContext))
+    ..addCommand(TelemetryCommand(getContext))
+    ..addCommand(UpdateCommand(getContext));
 
   try {
     final parsedTop = _tryParseGlobalOptions(runner, args);
@@ -102,7 +108,32 @@ Future<int> runCli(
       globalOptions = parsedTop;
     }
 
+    if (args.contains('--version')) {
+      final versionOutput = CliOutput(
+        format: globalOptions.format,
+        quiet: globalOptions.quiet,
+        verbose: globalOptions.verbose,
+        out: out ?? stdout,
+        err: err ?? stderr,
+      );
+      versionOutput.writeSuccess(
+        <String, dynamic>{'version': cliVersion},
+        command: 'version',
+      );
+      return ExitCode.success.code;
+    }
+
     final status = await runner.run(args);
+    final ctx = cachedContext;
+    if (ctx != null) {
+      final isUpdateCmd = args.contains('update');
+      final isSchemaCmd = args.contains('schema');
+      await Future.wait<void>(<Future<void>>[
+        ctx.telemetryService.maybePing(ctx.configStore),
+        if (!isUpdateCmd && !isSchemaCmd)
+          ctx.updateService.passiveCheck(ctx.configStore, ctx.output),
+      ]);
+    }
     return status ?? ExitCode.success.code;
   } catch (error, stackTrace) {
     final cliError = mapErrorToCliError(error);

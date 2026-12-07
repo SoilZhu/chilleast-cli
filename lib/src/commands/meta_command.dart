@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:args/command_runner.dart';
 
 import '../context/cli_context.dart';
+import '../version.dart';
 import 'base_command.dart';
 
 /// Emits machine-readable command schemas for AI agents.
@@ -76,6 +77,7 @@ class SchemaCommand extends ChilleastCommand {
         {'name': 'session-file', 'type': 'string', 'description': 'Custom session.json path'},
         {'name': 'username', 'type': 'string', 'description': 'Campus account override'},
         {'name': 'password', 'type': 'string', 'description': 'Campus password override'},
+        {'name': 'version', 'type': 'boolean', 'description': 'Print CLI version and exit'},
       ],
       'exitCodes': const <String, String>{
         '0': 'success',
@@ -138,11 +140,18 @@ class DoctorCommand extends ChilleastCommand {
       }
     }
 
+    final config = await ctx.configStore.load();
+    final telemetryEnabled = await ctx.telemetryService.isEnabled(ctx.configStore);
+
     return ok(ctx, <String, dynamic>{
+      'version': cliVersion,
       'dartVersion': Platform.version,
       'os': Platform.operatingSystem,
       'sessionFile': sessionFile?.path,
       'sessionFileExists': sessionExists,
+      'configFile': ctx.configStore.file.path,
+      'telemetryEnabled': telemetryEnabled,
+      'cachedLatestVersion': config.cachedLatestVersion,
       'credentialSource': ctx.resolvedCredentials?.source.name ?? 'none',
       'envUsernameSet':
           (Platform.environment['CHILLEAST_USERNAME'] ?? '').isNotEmpty,

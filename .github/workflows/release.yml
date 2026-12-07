@@ -56,7 +56,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          dart compile exe bin/chilleast.dart -o "dist/${{ matrix.bin }}"
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            VERSION="0.1.0-dev"
+          fi
+          dart compile exe -DCHILLEAST_VERSION="$VERSION" bin/chilleast.dart -o "dist/${{ matrix.bin }}"
 
       - name: Package artifact
         shell: bash

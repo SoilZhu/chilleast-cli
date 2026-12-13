@@ -1,6 +1,6 @@
 ---
 name: chilleast
-description: Query HUNAU campus services (timetable, scores, exams, classrooms, library seats & books, campus card, dormitory electricity, notices, leave, repair, sunshine, cloudisk) using the `chilleast` CLI.
+description: Query HUNAU campus services (timetable, scores, exams, classrooms, library seats & books, campus card, dormitory electricity, hot water, notices, leave, repair, sunshine, cloudisk) using the `chilleast` CLI.
 ---
 
 # ChillEast CLI (`chilleast`)
@@ -35,7 +35,7 @@ Credentials resolve automatically in order: `--username/--password` -> `CHILLEAS
 
 ## Safety Guardrail for Sensitive Writes
 
-Commands marked `writeSensitive` (e.g. `electricity recharge`, `card recharge-*`, `leave submit`, `leave delete`, `repair cancel`, `library cancel`, `library sign-back`, `cloudisk delete`) will **refuse to execute** without `--confirm` and instead return `error.code = "confirm_required"` with a `details.preview` payload.
+Commands marked `writeSensitive` (e.g. `electricity recharge`, `hot-water start`, `card recharge-*`, `leave submit`, `leave delete`, `repair cancel`, `library cancel`, `library sign-back`, `cloudisk delete`) will **refuse to execute** without `--confirm` and instead return `error.code = "confirm_required"` with a `details.preview` payload.
 
 - Use `--dry-run` to preview the exact mutation payload.
 - Only pass `--confirm` after verifying user intent.

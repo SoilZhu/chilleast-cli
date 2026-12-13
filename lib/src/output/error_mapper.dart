@@ -97,6 +97,17 @@ CliError mapErrorToCliError(Object error) {
       hint: 'Check campus network / VPN connectivity and retry.',
     );
   }
+  if (error is HotWaterValveException) {
+    return CliError(
+      code: error.code ?? error.type.name,
+      message: error.message,
+      exitCode: ExitCode.software.code,
+      details: <String, dynamic>{
+        'type': error.type.name,
+        if (error.cmdrecno.isNotEmpty) 'cmdrecno': error.cmdrecno,
+      },
+    );
+  }
   if (error is CampusException) {
     return CliError(
       code: error.code ?? 'campus_error',

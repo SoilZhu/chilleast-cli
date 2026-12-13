@@ -92,6 +92,7 @@ Future<int> runCli(
     ..addCommand(CardCommand(getContext))
     ..addCommand(DormCommand(getContext))
     ..addCommand(ElectricityCommand(getContext))
+    ..addCommand(HotWaterCommand(getContext))
     ..addCommand(SunshineCommand(getContext))
     ..addCommand(RepairCommand(getContext))
     ..addCommand(LeaveCommand(getContext))

@@ -462,3 +462,129 @@ class _ElectricityRechargeCommand extends ChilleastCommand {
     return ok(ctx, <String, dynamic>{'recharged': success, 'amountRmb': amount});
   }
 }
+
+// ---------------------------------------------------------------------------
+// Dormitory Hot Water
+// ---------------------------------------------------------------------------
+
+class HotWaterCommand extends Command<int> {
+  HotWaterCommand(Future<CliContext> Function() contextProvider) {
+    addSubcommand(_HotWaterRecordsCommand(contextProvider));
+    addSubcommand(_HotWaterStartCommand(contextProvider));
+    addSubcommand(_HotWaterStopCommand(contextProvider));
+  }
+
+  @override
+  String get name => 'hot-water';
+
+  @override
+  String get description => 'Control dormitory hot water valve and query consumption records.';
+}
+
+class _HotWaterRecordsCommand extends ChilleastCommand {
+  _HotWaterRecordsCommand(super.contextProvider);
+
+  @override
+  String get name => 'records';
+
+  @override
+  String get description => 'Fetch hot water consumption records (newest first).';
+
+  @override
+  String get commandPath => 'hot-water records';
+
+  @override
+  Future<int> execute(CliContext ctx) async {
+    await ensureAuth(ctx);
+    final records = await ctx.api.hotWater.getRecords();
+    return ok(ctx, records);
+  }
+}
+
+class _HotWaterStartCommand extends ChilleastCommand {
+  _HotWaterStartCommand(super.contextProvider) {
+    argParser.addOption(
+      'poscode',
+      help: '6-digit hot water terminal device code.',
+      mandatory: true,
+    );
+  }
+
+  @override
+  String get name => 'start';
+
+  @override
+  String get description => 'Open the hot water valve for a terminal device.';
+
+  @override
+  String get commandPath => 'hot-water start';
+
+  @override
+  CommandRisk get risk => CommandRisk.writeSensitive;
+
+  @override
+  List<CommandParamSpec> get params => const <CommandParamSpec>[
+        CommandParamSpec(
+          name: 'poscode',
+          type: 'string',
+          description: '6-digit hot water terminal device code.',
+          required: true,
+        ),
+      ];
+
+  @override
+  Future<int> execute(CliContext ctx) async {
+    final poscode = requireOption('poscode');
+    if (!checkSensitiveGuard(
+      ctx,
+      action: commandPath,
+      preview: <String, dynamic>{'poscode': poscode},
+    )) {
+      return 0;
+    }
+
+    await ensureAuth(ctx);
+    final result = await ctx.api.hotWater.start(poscode);
+    return ok(ctx, result);
+  }
+}
+
+class _HotWaterStopCommand extends ChilleastCommand {
+  _HotWaterStopCommand(super.contextProvider) {
+    argParser.addOption(
+      'poscode',
+      help: '6-digit hot water terminal device code.',
+      mandatory: true,
+    );
+  }
+
+  @override
+  String get name => 'stop';
+
+  @override
+  String get description => 'Close the hot water valve and settle the bill.';
+
+  @override
+  String get commandPath => 'hot-water stop';
+
+  @override
+  CommandRisk get risk => CommandRisk.writeSafe;
+
+  @override
+  List<CommandParamSpec> get params => const <CommandParamSpec>[
+        CommandParamSpec(
+          name: 'poscode',
+          type: 'string',
+          description: '6-digit hot water terminal device code.',
+          required: true,
+        ),
+      ];
+
+  @override
+  Future<int> execute(CliContext ctx) async {
+    final poscode = requireOption('poscode');
+    await ensureAuth(ctx);
+    await ctx.api.hotWater.stop(poscode);
+    return ok(ctx, <String, dynamic>{'stopped': true, 'poscode': poscode});
+  }
+}

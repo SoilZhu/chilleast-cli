@@ -19,6 +19,7 @@ class LibraryCommand extends Command<int> {
     addSubcommand(_LibraryCancelCommand(contextProvider));
     addSubcommand(_LibrarySignInCommand(contextProvider));
     addSubcommand(_LibrarySignBackCommand(contextProvider));
+    addSubcommand(_LibraryHistoryCommand(contextProvider));
   }
 
   @override
@@ -355,6 +356,96 @@ class _LibrarySignBackCommand extends ChilleastCommand {
       'released': released,
       'reserveId': target.id,
     });
+  }
+}
+
+class _LibraryHistoryCommand extends ChilleastCommand {
+  _LibraryHistoryCommand(super.contextProvider) {
+    argParser
+      ..addOption('since', help: 'Optional ISO-8601 date/time cutoff (e.g. 2026-12-01).')
+      ..addOption('page-size', defaultsTo: '20', help: 'Page size (default 20).')
+      ..addOption('type', defaultsTo: '-1', help: 'Reservation type filter (default -1).')
+      ..addOption('max-pages', defaultsTo: '50', help: 'Max pages to fetch when --index-id is omitted.')
+      ..addOption('index-id', help: 'Optional cursor ID to fetch a single page.');
+  }
+
+  @override
+  String get name => 'history';
+
+  @override
+  String get description => 'Fetch paginated library seat reservation history.';
+
+  @override
+  String get commandPath => 'library history';
+
+  @override
+  List<CommandParamSpec> get params => const <CommandParamSpec>[
+        CommandParamSpec(
+          name: 'since',
+          type: 'string',
+          description: 'Optional ISO-8601 date/time cutoff (e.g. 2026-12-01).',
+        ),
+        CommandParamSpec(
+          name: 'page-size',
+          type: 'integer',
+          description: 'Page size.',
+          defaultValue: 20,
+        ),
+        CommandParamSpec(
+          name: 'type',
+          type: 'integer',
+          description: 'Reservation type filter.',
+          defaultValue: -1,
+        ),
+        CommandParamSpec(
+          name: 'max-pages',
+          type: 'integer',
+          description: 'Maximum pages to fetch when --index-id is omitted.',
+          defaultValue: 50,
+        ),
+        CommandParamSpec(
+          name: 'index-id',
+          type: 'integer',
+          description: 'Cursor ID for single-page fetch.',
+        ),
+      ];
+
+  @override
+  Future<int> execute(CliContext ctx) async {
+    final sinceRaw = argResults?.option('since')?.trim();
+    DateTime? since;
+    if (sinceRaw != null && sinceRaw.isNotEmpty) {
+      since = DateTime.tryParse(sinceRaw);
+      if (since == null) {
+        throw UsageException('Invalid ISO-8601 date/time for --since: $sinceRaw', usage);
+      }
+    }
+    final pageSize = optionalIntOption('page-size') ?? 20;
+    final type = optionalIntOption('type') ?? -1;
+    final maxPages = optionalIntOption('max-pages') ?? 50;
+    final indexId = optionalIntOption('index-id');
+
+    await ensureAuth(ctx);
+    if (indexId != null) {
+      final page = await ctx.api.library.fetchReserveHistoryPage(
+        indexId: indexId,
+        pageSize: pageSize,
+        type: type,
+      );
+      return ok(ctx, <String, dynamic>{
+        'records': page.records.map((r) => r.toJson()).toList(),
+        'hasNextPage': page.hasNextPage,
+        'nextIndexId': page.nextIndexId,
+      });
+    }
+
+    final records = await ctx.api.library.fetchReserveHistory(
+      since: since,
+      pageSize: pageSize,
+      type: type,
+      maxPages: maxPages,
+    );
+    return ok(ctx, records);
   }
 }
 

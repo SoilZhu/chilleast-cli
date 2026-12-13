@@ -216,6 +216,54 @@ class _FakeLibraryGateway implements LibraryGateway {
     String? objectId,
   }) async =>
       true;
+
+  @override
+  Future<LibraryReserveHistoryPage> fetchReserveHistoryPage({
+    int indexId = 0,
+    int pageSize = 20,
+    int type = -1,
+  }) async =>
+      LibraryReserveHistoryPage(
+        records: [
+          LibraryReserveModel(
+            id: 200,
+            roomId: 101,
+            deptId: 1,
+            seatNum: '015',
+            firstLevelName: '图书馆',
+            secondLevelName: '二楼',
+            thirdLevelName: '201室',
+            startTime: DateTime(2026, 12, 10, 8, 0),
+            endTime: DateTime(2026, 12, 10, 10, 0),
+            status: 1,
+            today: '2026-12-10',
+          ),
+        ],
+        hasNextPage: true,
+      );
+
+  @override
+  Future<List<LibraryReserveModel>> fetchReserveHistory({
+    DateTime? since,
+    int pageSize = 20,
+    int type = -1,
+    int maxPages = 50,
+  }) async =>
+      [
+        LibraryReserveModel(
+          id: 201,
+          roomId: 101,
+          deptId: 1,
+          seatNum: '016',
+          firstLevelName: '图书馆',
+          secondLevelName: '二楼',
+          thirdLevelName: '201室',
+          startTime: DateTime(2026, 12, 12, 8, 0),
+          endTime: DateTime(2026, 12, 12, 10, 0),
+          status: 1,
+          today: '2026-12-12',
+        ),
+      ];
 }
 
 class _FakeElectricityGateway implements ElectricityGateway {
@@ -341,6 +389,100 @@ class _FakeCloudiskGateway implements CloudiskGateway {
       const [];
 }
 
+class _FakeHotWaterGateway implements HotWaterGateway {
+  bool startCalled = false;
+  bool stopCalled = false;
+  HotWaterValveException? startError;
+
+  @override
+  Future<HotWaterValveResult> start(String poscode) async {
+    startCalled = true;
+    if (startError != null) {
+      throw startError!;
+    }
+    return HotWaterValveResult(poscode: poscode, posname: '10栋412');
+  }
+
+  @override
+  Future<void> stop(String poscode) async {
+    stopCalled = true;
+  }
+
+  @override
+  Future<List<HotWaterRecord>> getRecords() async => const [
+        HotWaterRecord(
+          poscode: '123456',
+          beginTime: '2026-12-13 21:05:12',
+          duration: '00:08:32',
+          amount: '1.20',
+        ),
+      ];
+}
+
+class _FakeSunshineGateway implements SunshineGateway {
+  @override
+  Future<SunshineStatistics> fetchStatistics() async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<SunshineLetter>> fetchLetters() async => const [];
+
+  @override
+  Future<SunshineLetterPage> fetchCompletedLetters({
+    int pageIndex = 1,
+    int pageSize = 20,
+  }) async =>
+      SunshineLetterPage(
+        total: 1,
+        pageIndex: pageIndex,
+        pageSize: pageSize,
+        items: const [
+          SunshineLetter(
+            id: 's1',
+            title: '图书馆空调建议',
+            type: '建议',
+            department: '后勤处',
+            status: '2',
+            date: '2026-12-10',
+          ),
+        ],
+      );
+
+  @override
+  Future<List<SunshineTicketDetail>> fetchMyTickets() async => const [
+        SunshineTicketDetail(
+          id: 'my1',
+          title: '宿舍报修进度',
+          submitter: '张同学',
+          type: '咨询',
+          handlingDepartment: '后勤处',
+          status: '处理中',
+          finishTime: '',
+          content: '请问何时上门维修',
+        ),
+      ];
+
+  @override
+  Future<SunshineTicketDetail> fetchTicketDetail(String id) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<SunshineFormData> fetchForm() async => throw UnimplementedError();
+
+  @override
+  Future<String> submit({
+    required SunshineIdentity identity,
+    required SunshineDepartment department,
+    required String type,
+    required String title,
+    required String content,
+    required String phone,
+    required String email,
+    required String finishTime,
+  }) async =>
+      throw UnimplementedError();
+}
+
 class _FakeCampusApi extends CampusApi {
   _FakeCampusApi({
     required super.authGateway,
@@ -349,6 +491,8 @@ class _FakeCampusApi extends CampusApi {
     required this.fakeLibrary,
     required this.fakeElectricity,
     required this.fakeCloudisk,
+    required this.fakeHotWater,
+    required this.fakeSunshine,
   }) : super(
           keyValueStore: InMemoryKeyValueStore(),
           credentialStore: ReadOnlyCredentialStore(
@@ -361,6 +505,8 @@ class _FakeCampusApi extends CampusApi {
   final LibraryGateway fakeLibrary;
   final ElectricityGateway fakeElectricity;
   final CloudiskGateway fakeCloudisk;
+  final HotWaterGateway fakeHotWater;
+  final SunshineGateway fakeSunshine;
 
   @override
   TimetableGateway get timetable => fakeTimetable;
@@ -376,12 +522,20 @@ class _FakeCampusApi extends CampusApi {
 
   @override
   CloudiskGateway get cloudisk => fakeCloudisk;
+
+  @override
+  HotWaterGateway get hotWater => fakeHotWater;
+
+  @override
+  SunshineGateway get sunshine => fakeSunshine;
 }
 
 Future<({int exitCode, Map<String, dynamic> json})> _runCommand(
   List<String> args, {
   _FakeLibraryGateway? library,
   _FakeElectricityGateway? electricity,
+  _FakeHotWaterGateway? hotWater,
+  _FakeSunshineGateway? sunshine,
 }) async {
   final out = StringBuffer();
   final err = StringBuffer();
@@ -392,6 +546,8 @@ Future<({int exitCode, Map<String, dynamic> json})> _runCommand(
     fakeLibrary: library ?? _FakeLibraryGateway(),
     fakeElectricity: electricity ?? _FakeElectricityGateway(),
     fakeCloudisk: _FakeCloudiskGateway(),
+    fakeHotWater: hotWater ?? _FakeHotWaterGateway(),
+    fakeSunshine: sunshine ?? _FakeSunshineGateway(),
   );
   final tempDir = Directory.systemTemp.createTempSync('chilleast-cmd-test-');
   final configStore = CliConfigStore(file: File('${tempDir.path}/config.json'));
@@ -582,6 +738,93 @@ void main() {
       expect(data['totalCount'], 1);
       final entries = (data['entries'] as List).cast<Map<String, dynamic>>();
       expect(entries.first['name'], 'chilleast-backup.json');
+    });
+
+    test('hot-water records, start guard, stop, and valve error mapping',
+        () async {
+      final hotWater = _FakeHotWaterGateway();
+      final records = await _runCommand(['hot-water', 'records']);
+      expect(records.exitCode, 0);
+      final list = (records.json['data'] as List).cast<Map<String, dynamic>>();
+      expect(list.first['poscode'], '123456');
+      expect(list.first['amount'], '1.20');
+
+      final dry = await _runCommand(
+        ['--dry-run', 'hot-water', 'start', '--poscode', '123456'],
+        hotWater: hotWater,
+      );
+      expect(dry.exitCode, 0);
+      expect((dry.json['data'] as Map<String, dynamic>)['dryRun'], isTrue);
+      expect(hotWater.startCalled, isFalse);
+
+      final started = await _runCommand(
+        ['--confirm', 'hot-water', 'start', '--poscode', '123456'],
+        hotWater: hotWater,
+      );
+      expect(started.exitCode, 0);
+      expect(hotWater.startCalled, isTrue);
+      expect(
+        (started.json['data'] as Map<String, dynamic>)['posname'],
+        '10栋412',
+      );
+
+      final stopped = await _runCommand(
+        ['hot-water', 'stop', '--poscode', '123456'],
+        hotWater: hotWater,
+      );
+      expect(stopped.exitCode, 0);
+      expect(hotWater.stopCalled, isTrue);
+
+      hotWater.startError = HotWaterValveException(
+        type: HotWaterValveError.busy,
+        message: '设备正在被他人使用',
+        cmdrecno: '9',
+      );
+      final busy = await _runCommand(
+        ['--confirm', 'hot-water', 'start', '--poscode', '123456'],
+        hotWater: hotWater,
+      );
+      expect(busy.exitCode, 70);
+      final errObj = busy.json['error'] as Map<String, dynamic>;
+      expect(errObj['code'], 'busy');
+      expect((errObj['details'] as Map<String, dynamic>)['cmdrecno'], '9');
+    });
+
+    test('library history supports full list and --index-id cursor page',
+        () async {
+      final full = await _runCommand(['library', 'history']);
+      expect(full.exitCode, 0);
+      final fullList = (full.json['data'] as List).cast<Map<String, dynamic>>();
+      expect(fullList.first['seatNum'], '016');
+
+      final page = await _runCommand(
+        ['library', 'history', '--index-id', '250', '--page-size', '10'],
+      );
+      expect(page.exitCode, 0);
+      final pageData = page.json['data'] as Map<String, dynamic>;
+      expect(pageData['hasNextPage'], isTrue);
+      expect(pageData['nextIndexId'], 200);
+      final pageRecords =
+          (pageData['records'] as List).cast<Map<String, dynamic>>();
+      expect(pageRecords.first['seatNum'], '015');
+    });
+
+    test('sunshine completed and my tickets return expected data', () async {
+      final completed = await _runCommand(
+        ['sunshine', 'completed', '--page', '2', '--page-size', '10'],
+      );
+      expect(completed.exitCode, 0);
+      final pageData = completed.json['data'] as Map<String, dynamic>;
+      expect(pageData['pageIndex'], 2);
+      expect(pageData['pageSize'], 10);
+      expect(pageData['hasMore'], isFalse);
+      final items = (pageData['items'] as List).cast<Map<String, dynamic>>();
+      expect(items.first['title'], '图书馆空调建议');
+
+      final my = await _runCommand(['sunshine', 'my']);
+      expect(my.exitCode, 0);
+      final tickets = (my.json['data'] as List).cast<Map<String, dynamic>>();
+      expect(tickets.first['id'], 'my1');
     });
   });
 }

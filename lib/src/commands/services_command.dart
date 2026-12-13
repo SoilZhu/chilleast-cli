@@ -15,6 +15,8 @@ class SunshineCommand extends Command<int> {
   SunshineCommand(Future<CliContext> Function() contextProvider) {
     addSubcommand(_SunshineStatsCommand(contextProvider));
     addSubcommand(_SunshineListCommand(contextProvider));
+    addSubcommand(_SunshineCompletedCommand(contextProvider));
+    addSubcommand(_SunshineMyCommand(contextProvider));
     addSubcommand(_SunshineDetailCommand(contextProvider));
     addSubcommand(_SunshineFormCommand(contextProvider));
     addSubcommand(_SunshineSubmitCommand(contextProvider));
@@ -174,6 +176,74 @@ class _SunshineSubmitCommand extends ChilleastCommand {
       finishTime: finishTime,
     );
     return ok(ctx, <String, dynamic>{'submitted': true, 'result': result});
+  }
+}
+
+class _SunshineCompletedCommand extends ChilleastCommand {
+  _SunshineCompletedCommand(super.contextProvider) {
+    argParser
+      ..addOption('page', defaultsTo: '1', help: 'Page index (1-based).')
+      ..addOption('page-size', defaultsTo: '20', help: 'Page size (default 20).');
+  }
+
+  @override
+  String get name => 'completed';
+
+  @override
+  String get description => 'Fetch paginated completed Sunshine Service letters.';
+
+  @override
+  String get commandPath => 'sunshine completed';
+
+  @override
+  List<CommandParamSpec> get params => const <CommandParamSpec>[
+        CommandParamSpec(
+          name: 'page',
+          type: 'integer',
+          description: '1-based page index.',
+          defaultValue: 1,
+        ),
+        CommandParamSpec(
+          name: 'page-size',
+          type: 'integer',
+          description: 'Page size.',
+          defaultValue: 20,
+        ),
+      ];
+
+  @override
+  Future<int> execute(CliContext ctx) async {
+    final pageIndex = optionalIntOption('page') ?? 1;
+    final pageSize = optionalIntOption('page-size') ?? 20;
+    await ensureAuth(ctx);
+    final page = await ctx.api.sunshine.fetchCompletedLetters(
+      pageIndex: pageIndex,
+      pageSize: pageSize,
+    );
+    return ok(ctx, <String, dynamic>{
+      ...page.toJson(),
+      'hasMore': page.hasMore,
+    });
+  }
+}
+
+class _SunshineMyCommand extends ChilleastCommand {
+  _SunshineMyCommand(super.contextProvider);
+
+  @override
+  String get name => 'my';
+
+  @override
+  String get description => 'Fetch current user submitted Sunshine Service tickets.';
+
+  @override
+  String get commandPath => 'sunshine my';
+
+  @override
+  Future<int> execute(CliContext ctx) async {
+    await ensureAuth(ctx);
+    final tickets = await ctx.api.sunshine.fetchMyTickets();
+    return ok(ctx, tickets);
   }
 }
 

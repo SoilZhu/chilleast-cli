@@ -1,0 +1,846 @@
+{
+    "ok": true,
+    "data": {
+        "cli": "chilleast",
+        "globalFlags": [
+            {
+                "name": "format",
+                "type": "json|human",
+                "default": "json"
+            },
+            {
+                "name": "human",
+                "type": "boolean",
+                "description": "Shortcut for --format=human"
+            },
+            {
+                "name": "fields",
+                "type": "string",
+                "description": "Comma-separated field projection"
+            },
+            {
+                "name": "limit",
+                "type": "integer",
+                "description": "Max list items to return"
+            },
+            {
+                "name": "offset",
+                "type": "integer",
+                "description": "List slice offset"
+            },
+            {
+                "name": "confirm",
+                "type": "boolean",
+                "description": "Confirm writeSensitive commands"
+            },
+            {
+                "name": "dry-run",
+                "type": "boolean",
+                "description": "Preview writeSensitive commands"
+            },
+            {
+                "name": "session-file",
+                "type": "string",
+                "description": "Custom session.json path"
+            },
+            {
+                "name": "username",
+                "type": "string",
+                "description": "Campus account override"
+            },
+            {
+                "name": "password",
+                "type": "string",
+                "description": "Campus password override"
+            },
+            {
+                "name": "version",
+                "type": "boolean",
+                "description": "Print CLI version and exit"
+            }
+        ],
+        "exitCodes": {
+            "0": "success",
+            "64": "bad_request / confirm_required",
+            "65": "upstream_changed",
+            "69": "network_failure (retryable)",
+            "70": "campus_error / internal_error",
+            "77": "unauthorized",
+            "78": "missing_credentials"
+        },
+        "commands": [
+            {
+                "command": "auth login",
+                "description": "Authenticate against campus CAS/portal and persist session cookies.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "force",
+                        "type": "boolean",
+                        "description": "Force a fresh SSO login.",
+                        "required": false,
+                        "default": true
+                    }
+                ]
+            },
+            {
+                "command": "auth logout",
+                "description": "Clear persisted local session cookies and state.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "auth status",
+                "description": "Inspect local session and credential availability without network calls.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "auth whoami",
+                "description": "Verify session and return the authenticated portal identity.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "books borrowing",
+                "description": "List currently borrowed OPAC books.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "books detail",
+                "description": "Fetch physical holdings and metadata for a library book.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "books renew",
+                "description": "Renew a borrowed book via OPAC.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "books search",
+                "description": "Search library OPAC catalog.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "bus gps",
+                "description": "Fetch live campus bus GPS snapshot and tracker projection.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "card info",
+                "description": "Fetch campus card balance and account info.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "card order-status",
+                "description": "Query virtual card payment code order status.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "card paycode",
+                "description": "Fetch virtual campus card payment code.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "card recharge-alipay",
+                "description": "Generate an Alipay recharge form for the campus card.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "card recharge-wechat",
+                "description": "Create a WeChat H5 recharge order for the campus card.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "card transactions",
+                "description": "Query campus card transaction history.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "classrooms borrow config",
+                "description": "Fetch classroom borrow rules and constraints.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "classrooms borrow list",
+                "description": "List the current user classroom borrow applications.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "classrooms borrow reviewers",
+                "description": "List available reviewers for a classroom.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "classrooms borrow revoke",
+                "description": "Revoke a pending classroom borrow application.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "classrooms buildings",
+                "description": "List teaching buildings.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "classrooms options",
+                "description": "Fetch available campuses, buildings, nodes, and room types.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "classrooms query",
+                "description": "Query available empty classrooms.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "date",
+                        "type": "string",
+                        "description": "Date in yyyy-MM-dd.",
+                        "required": true
+                    },
+                    {
+                        "name": "node",
+                        "type": "string",
+                        "description": "Time node ID from `classrooms options`.",
+                        "required": true
+                    },
+                    {
+                        "name": "building",
+                        "type": "string",
+                        "description": "Optional building ID filter.",
+                        "required": false
+                    },
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "description": "Optional room type code filter.",
+                        "required": false
+                    }
+                ]
+            },
+            {
+                "command": "cloudisk backup peek",
+                "description": "Peek latest cloud backup arbitration metadata.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "cloudisk backup read",
+                "description": "Read and arbitrate the latest cloud backup payload.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "cloudisk backup write",
+                "description": "Write a backup JSON payload to Chaoxing Cloudisk.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "cloudisk delete",
+                "description": "Delete a resource from Chaoxing Cloudisk.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "cloudisk download",
+                "description": "Download a file from Chaoxing Cloudisk.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "cloudisk list",
+                "description": "List files and folders in Chaoxing Cloudisk.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "cloudisk upload-json",
+                "description": "Upload JSON/byte content to Chaoxing Cloudisk.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "doctor",
+                "description": "Check local environment, credential sources, and session store health.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "probe",
+                        "type": "boolean",
+                        "description": "Perform a live network auth check.",
+                        "required": false,
+                        "default": false
+                    }
+                ]
+            },
+            {
+                "command": "dorm info",
+                "description": "Fetch student dormitory room and bed info.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "electricity areas",
+                "description": "List electricity campus/apartment areas.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "electricity balance",
+                "description": "Query current electricity balance for a room or saved slot.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "electricity buildings",
+                "description": "List electricity buildings under an area.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "electricity recharge",
+                "description": "Recharge dormitory electricity using campus card balance.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "electricity rooms",
+                "description": "List electricity rooms under an area and building.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "electricity saved",
+                "description": "Read locally saved electricity rooms and cached balances.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "exams list",
+                "description": "List upcoming exams with resolved time and seat details.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "homework list",
+                "description": "Fetch homework items for the student.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "hot-water records",
+                "description": "Fetch hot water consumption records (newest first).",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "hot-water start",
+                "description": "Open the hot water valve for a terminal device.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": [
+                    {
+                        "name": "poscode",
+                        "type": "string",
+                        "description": "6-digit hot water terminal device code.",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "command": "hot-water stop",
+                "description": "Close the hot water valve and settle the bill.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "poscode",
+                        "type": "string",
+                        "description": "6-digit hot water terminal device code.",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "command": "leave calc",
+                "description": "Calculate leave duration between start and end.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "leave delete",
+                "description": "Delete (cancel) a pending leave record.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "leave detail",
+                "description": "Fetch detail for a single leave record.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "leave list",
+                "description": "List student leave records.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "leave regions",
+                "description": "Fetch the 3-level region tree for leave applications.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "leave submit",
+                "description": "Submit a student leave application.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "leave types",
+                "description": "Fetch leave type dictionary items.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library cancel",
+                "description": "Cancel an active library seat reservation.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "library history",
+                "description": "Fetch paginated library seat reservation history.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "since",
+                        "type": "string",
+                        "description": "Optional ISO-8601 date/time cutoff (e.g. 2026-12-01).",
+                        "required": false
+                    },
+                    {
+                        "name": "page-size",
+                        "type": "integer",
+                        "description": "Page size.",
+                        "required": false,
+                        "default": 20
+                    },
+                    {
+                        "name": "type",
+                        "type": "integer",
+                        "description": "Reservation type filter.",
+                        "required": false,
+                        "default": -1
+                    },
+                    {
+                        "name": "max-pages",
+                        "type": "integer",
+                        "description": "Maximum pages to fetch when --index-id is omitted.",
+                        "required": false,
+                        "default": 50
+                    },
+                    {
+                        "name": "index-id",
+                        "type": "integer",
+                        "description": "Cursor ID for single-page fetch.",
+                        "required": false
+                    }
+                ]
+            },
+            {
+                "command": "library match",
+                "description": "Match an available seat for quick reservation.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library quick-reserve",
+                "description": "Submit a quick-matched library seat reservation.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library reserve",
+                "description": "Submit a library seat reservation.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library rooms",
+                "description": "List reading rooms available on the given day.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library seats",
+                "description": "Fetch occupied and available seats for a reading room.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library sign-back",
+                "description": "Release (sign back) a seated library reservation.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "library sign-in",
+                "description": "Sign in to an active library seat reservation.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "library status",
+                "description": "Fetch current and recent library seat reservations.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "notices detail",
+                "description": "Fetch detailed notice payload by UUID.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "notices list",
+                "description": "Fetch a page of campus notices.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "notices read",
+                "description": "Mark a notice as read.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "questionnaire detail",
+                "description": "Fetch full question list for a questionnaire.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "questionnaire list",
+                "description": "List available questionnaires.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "questionnaire submit",
+                "description": "Submit answers for a questionnaire.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "repair cancel",
+                "description": "Cancel a pending repair order.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "repair catalogs",
+                "description": "List available campus repair catalogs.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "repair detail",
+                "description": "Fetch detailed info for a repair order.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "repair orders",
+                "description": "Fetch campus repair orders.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "schema",
+                "description": "Export machine-readable command, parameter, risk, and exit-code schemas for agents.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "command",
+                        "type": "string",
+                        "description": "Optional positional filter (e.g. \"scores\" or \"library reserve\").",
+                        "required": false
+                    }
+                ]
+            },
+            {
+                "command": "scores list",
+                "description": "Fetch course scores for a semester.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "semester",
+                        "type": "string",
+                        "description": "Semester ID (defaults to active semester).",
+                        "required": false
+                    }
+                ]
+            },
+            {
+                "command": "scores semesters",
+                "description": "List available semesters from YDJWXT.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "sunshine completed",
+                "description": "Fetch paginated completed Sunshine Service letters.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "page",
+                        "type": "integer",
+                        "description": "1-based page index.",
+                        "required": false,
+                        "default": 1
+                    },
+                    {
+                        "name": "page-size",
+                        "type": "integer",
+                        "description": "Page size.",
+                        "required": false,
+                        "default": 20
+                    }
+                ]
+            },
+            {
+                "command": "sunshine detail",
+                "description": "Fetch detailed Sunshine Service ticket info.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "sunshine form",
+                "description": "Fetch Sunshine Service submission form identity and departments.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "sunshine list",
+                "description": "List Sunshine Service letters/tickets.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "sunshine my",
+                "description": "Fetch current user submitted Sunshine Service tickets.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "sunshine stats",
+                "description": "Fetch overall Sunshine Service statistics.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "sunshine submit",
+                "description": "Submit a new Sunshine Service ticket.",
+                "risk": "writeSensitive",
+                "requiresConfirm": true,
+                "params": []
+            },
+            {
+                "command": "telemetry disable",
+                "description": "Disable anonymous version statistics.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "telemetry enable",
+                "description": "Enable anonymous version statistics.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "telemetry off",
+                "description": "Disable anonymous version statistics.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "telemetry on",
+                "description": "Enable anonymous version statistics.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "telemetry status",
+                "description": "Show current anonymous telemetry setting and local UUID.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "timetable get",
+                "description": "Fetch merged semester timetable or raw single-week timetable JSON.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "week",
+                        "type": "integer",
+                        "description": "Optional week number (1..20) for raw single-week query.",
+                        "required": false
+                    },
+                    {
+                        "name": "max-weeks",
+                        "type": "integer",
+                        "description": "Max weeks to scan for full semester fetch.",
+                        "required": false,
+                        "default": 20
+                    }
+                ]
+            },
+            {
+                "command": "timetable rules list",
+                "description": "Fetch timetable adjustment rules from cloud backup.",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
+                "command": "timetable rules save",
+                "description": "Save timetable adjustment rules to cloud backup.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "json",
+                        "type": "string",
+                        "description": "Inline JSON array of rules.",
+                        "required": false
+                    },
+                    {
+                        "name": "json-file",
+                        "type": "string",
+                        "description": "File path containing JSON array of rules.",
+                        "required": false
+                    }
+                ]
+            },
+            {
+                "command": "update",
+                "description": "Check GitHub Releases for a newer version and optionally self-update.",
+                "risk": "writeSafe",
+                "requiresConfirm": false,
+                "params": [
+                    {
+                        "name": "check",
+                        "type": "boolean",
+                        "description": "Only check for updates without downloading.",
+                        "required": false,
+                        "default": false
+                    }
+                ]
+            }
+        ]
+    },
+    "meta": {
+        "command": "schema"
+    }
+}

@@ -29,6 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
 
       - name: Set up Dart
         uses: dart-lang/setup-dart@v1
@@ -51,6 +52,15 @@ jobs:
 
       - name: Run tests
         run: dart test
+
+      - name: Verify CLI schema snapshot
+        run: python3 scripts/check_cli_schema.py
+
+      - name: Check CLI schema breaking changes
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          python3 scripts/check_cli_schema.py --check-breaking --base "origin/${{ github.base_ref }}"
 
       - name: Compile native binary
         run: |

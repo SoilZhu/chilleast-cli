@@ -5,6 +5,7 @@ import 'package:io/io.dart' show ExitCode;
 
 import 'commands/academic_command.dart';
 import 'commands/auth_command.dart';
+import 'commands/bus_command.dart';
 import 'commands/cloudisk_command.dart';
 import 'commands/library_command.dart';
 import 'commands/life_command.dart';
@@ -98,6 +99,7 @@ Future<int> runCli(
     ..addCommand(LeaveCommand(getContext))
     ..addCommand(QuestionnaireCommand(getContext))
     ..addCommand(CloudiskCommand(getContext))
+    ..addCommand(BusCommand(getContext))
     ..addCommand(SchemaCommand(getContext, () => runner))
     ..addCommand(DoctorCommand(getContext))
     ..addCommand(TelemetryCommand(getContext))

@@ -58,7 +58,9 @@ jobs:
 
       - name: Check CLI schema breaking changes
         if: github.event_name == 'pull_request'
-        run: python3 scripts/check_cli_schema.py --check-breaking --base "origin/${{ github.base_ref }}"
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          python3 scripts/check_cli_schema.py --check-breaking --base "origin/${{ github.base_ref }}"
 
       - name: Compile native binary
         run: |

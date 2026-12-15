@@ -1,5 +1,6 @@
 # Protect CI, agent rules, dependencies, and CLI schema/test baselines.
 /.github/ @SoilZhu
+/scripts/ @SoilZhu
 /analysis_options.yaml @SoilZhu
 /AGENTS.md @SoilZhu
 /pubspec.yaml @SoilZhu

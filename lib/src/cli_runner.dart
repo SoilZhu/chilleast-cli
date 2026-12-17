@@ -10,6 +10,7 @@ import 'commands/cloudisk_command.dart';
 import 'commands/library_command.dart';
 import 'commands/life_command.dart';
 import 'commands/meta_command.dart';
+import 'commands/profile_command.dart';
 import 'commands/services_command.dart';
 import 'commands/telemetry_command.dart';
 import 'commands/timetable_command.dart';
@@ -100,6 +101,7 @@ Future<int> runCli(
     ..addCommand(QuestionnaireCommand(getContext))
     ..addCommand(CloudiskCommand(getContext))
     ..addCommand(BusCommand(getContext))
+    ..addCommand(ProfileCommand(getContext))
     ..addCommand(SchemaCommand(getContext, () => runner))
     ..addCommand(DoctorCommand(getContext))
     ..addCommand(TelemetryCommand(getContext))

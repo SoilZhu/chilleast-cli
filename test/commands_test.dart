@@ -483,6 +483,21 @@ class _FakeSunshineGateway implements SunshineGateway {
       throw UnimplementedError();
 }
 
+class _FakeStudentProfileGateway implements StudentProfileGateway {
+  @override
+  Future<StudentProfile> fetchStudentProfile() async => const StudentProfile(
+        studentId: '20230001',
+        name: '测试同学',
+        gender: '男',
+        dateBirth: '2005-01-01',
+        className: '计科2301',
+        majorName: '计算机科学与技术',
+        academy: '计算机学院',
+        trainingLevel: '本科',
+        inGrade: '2023',
+      );
+}
+
 class _FakeCampusApi extends CampusApi {
   _FakeCampusApi({
     required super.authGateway,
@@ -493,6 +508,7 @@ class _FakeCampusApi extends CampusApi {
     required this.fakeCloudisk,
     required this.fakeHotWater,
     required this.fakeSunshine,
+    required this.fakeStudentProfile,
   }) : super(
           keyValueStore: InMemoryKeyValueStore(),
           credentialStore: ReadOnlyCredentialStore(
@@ -507,6 +523,7 @@ class _FakeCampusApi extends CampusApi {
   final CloudiskGateway fakeCloudisk;
   final HotWaterGateway fakeHotWater;
   final SunshineGateway fakeSunshine;
+  final StudentProfileGateway fakeStudentProfile;
 
   @override
   TimetableGateway get timetable => fakeTimetable;
@@ -528,6 +545,9 @@ class _FakeCampusApi extends CampusApi {
 
   @override
   SunshineGateway get sunshine => fakeSunshine;
+
+  @override
+  StudentProfileGateway get studentProfile => fakeStudentProfile;
 }
 
 Future<({int exitCode, Map<String, dynamic> json})> _runCommand(
@@ -536,6 +556,7 @@ Future<({int exitCode, Map<String, dynamic> json})> _runCommand(
   _FakeElectricityGateway? electricity,
   _FakeHotWaterGateway? hotWater,
   _FakeSunshineGateway? sunshine,
+  _FakeStudentProfileGateway? studentProfile,
 }) async {
   final out = StringBuffer();
   final err = StringBuffer();
@@ -548,6 +569,7 @@ Future<({int exitCode, Map<String, dynamic> json})> _runCommand(
     fakeCloudisk: _FakeCloudiskGateway(),
     fakeHotWater: hotWater ?? _FakeHotWaterGateway(),
     fakeSunshine: sunshine ?? _FakeSunshineGateway(),
+    fakeStudentProfile: studentProfile ?? _FakeStudentProfileGateway(),
   );
   final tempDir = Directory.systemTemp.createTempSync('chilleast-cmd-test-');
   final configStore = CliConfigStore(file: File('${tempDir.path}/config.json'));
@@ -825,6 +847,15 @@ void main() {
       expect(my.exitCode, 0);
       final tickets = (my.json['data'] as List).cast<Map<String, dynamic>>();
       expect(tickets.first['id'], 'my1');
+    });
+
+    test('profile get returns student profile', () async {
+      final res = await _runCommand(['profile', 'get']);
+      expect(res.exitCode, 0);
+      final data = res.json['data'] as Map<String, dynamic>;
+      expect(data['studentId'], '20230001');
+      expect(data['name'], '测试同学');
+      expect(data['majorName'], '计算机科学与技术');
     });
   });
 }

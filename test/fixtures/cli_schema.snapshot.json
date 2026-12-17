@@ -824,6 +824,13 @@
                 ]
             },
             {
+                "command": "profile get",
+                "description": "Fetch student profile (學號, 姓名, 班級, 专业, 学院, 年级等).",
+                "risk": "read",
+                "requiresConfirm": false,
+                "params": []
+            },
+            {
                 "command": "update",
                 "description": "Check GitHub Releases for a newer version and optionally self-update.",
                 "risk": "writeSafe",

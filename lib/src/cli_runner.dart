@@ -7,6 +7,8 @@ import 'commands/academic_command.dart';
 import 'commands/auth_command.dart';
 import 'commands/bus_command.dart';
 import 'commands/cloudisk_command.dart';
+import 'commands/deepseek_command.dart';
+import 'commands/email_apply_command.dart';
 import 'commands/library_command.dart';
 import 'commands/life_command.dart';
 import 'commands/meta_command.dart';
@@ -102,6 +104,8 @@ Future<int> runCli(
     ..addCommand(CloudiskCommand(getContext))
     ..addCommand(BusCommand(getContext))
     ..addCommand(ProfileCommand(getContext))
+    ..addCommand(EmailApplyCommand(getContext))
+    ..addCommand(DeepSeekCommand(getContext))
     ..addCommand(SchemaCommand(getContext, () => runner))
     ..addCommand(DoctorCommand(getContext))
     ..addCommand(TelemetryCommand(getContext))
